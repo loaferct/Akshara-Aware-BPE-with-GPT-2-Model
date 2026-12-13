@@ -6,11 +6,11 @@ COLAB=.venv/bin/colab
 rm -f ended.log
 
 # Stay connected: run the keeper again whenever it finishes or the connection drops.
-# A healthy round takes 5 minutes; after 7 minutes a stuck one is replaced.
+# A healthy round takes under 2 minutes; after 4 minutes a stuck one is replaced.
 # (Colab ended our session about 20 minutes after the connection was lost.)
 while true; do
   echo "--- connecting $(date)"
-  timeout 420 $COLAB exec -s gpt2 --timeout 400 -f colab_keeper.py < /dev/null 2>&1 | tail -n 3
+  timeout 240 $COLAB exec -s gpt2 --timeout 230 -f colab_keeper.py < /dev/null 2>&1 | tail -n 3
   echo "--- client stopped, exit code ${PIPESTATUS[0]}, $(date)"
   sleep 5
 done >> keeper_client.log 2>&1 &

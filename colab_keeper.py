@@ -1,4 +1,4 @@
-"""Runs on Colab for 5 minutes at a time; keep_connected.sh starts it again and again.
+"""Runs on Colab for 100 seconds at a time; keep_connected.sh starts it again and again.
 It prints often so the connection is never silent. When training has ended it checks
 that the results are in Google Drive, then turns the GPU off so it stops using units."""
 import os
@@ -28,7 +28,7 @@ def finish():
     runtime.unassign()         # release the GPU
 
 
-for i in range(15):
+for i in range(5):
     if os.path.exists("/content/RUN_ENDED"):
         finish()
         break
