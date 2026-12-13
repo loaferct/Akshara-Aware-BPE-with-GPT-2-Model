@@ -1,0 +1,20 @@
+# secret keys - never commit
+.env
+.env.*
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# training data and models (too big for GitHub)
+*.bin
+*.pt
+*.pt.tmp
+*.safetensors
+out/
+test/
+
+# logs and system files
+*.log
+.DS_Store

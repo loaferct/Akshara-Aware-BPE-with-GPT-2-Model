@@ -1,0 +1,31 @@
+"""Runs on Colab until training ends: keeps the session busy, checks that the
+results are in Google Drive, then turns the GPU off so it stops using units."""
+import os
+import shutil
+import time
+
+from google.colab import drive, runtime
+
+OUT = "/content/out"
+DRIVE = "/content/drive/MyDrive/nepali-gpt2"
+
+while not os.path.exists("/content/RUN_ENDED"):
+    with open("/content/keeper.log", "w") as f:
+        f.write("alive " + time.ctime())
+    time.sleep(30)
+
+time.sleep(150)  # let the copier finish
+for attempt in range(36):  # keep trying for up to 3 hours if Drive has a problem
+    try:
+        for name in os.listdir(OUT):
+            src, dst = f"{OUT}/{name}", f"{DRIVE}/{name}"
+            if not os.path.exists(dst) or os.path.getsize(src) != os.path.getsize(dst):
+                shutil.copyfile(src, dst)
+        shutil.copyfile("/content/train.log", f"{DRIVE}/train.log")
+        break
+    except OSError as e:
+        print("Drive problem, trying again:", e)
+        time.sleep(300)
+
+drive.flush_and_unmount()  # wait until everything is uploaded
+runtime.unassign()         # release the GPU
