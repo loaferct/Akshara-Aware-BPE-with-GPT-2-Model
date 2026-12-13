@@ -24,7 +24,7 @@ args = parser.parse_args()
 MAX_LR = 6e-4
 WARMUP = min(700, args.steps // 10)
 EVAL_EVERY = 500
-SAVE_EVERY = 1000
+SAVE_EVERY = 250
 
 os.makedirs(args.out, exist_ok=True)
 # two checkpoint files used in turn: if one gets damaged, the other is still good
@@ -115,8 +115,9 @@ for step in range(first_step, args.steps):
         start = time.time()
     if done % EVAL_EVERY == 0 or done == args.steps:
         print(f"step {done} | VAL LOSS {val_loss():.3f}", flush=True)
-        if done % SAVE_EVERY == 0 or done == args.steps:
-            save(done)
+        start = time.time()
+    if done % SAVE_EVERY == 0 or done == args.steps:
+        save(done)
         start = time.time()
 
 # the finished model, without the optimizer (smaller file, used by generate.py)

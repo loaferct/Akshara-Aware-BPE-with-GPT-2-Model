@@ -9,6 +9,7 @@ def background(script):
 
 background("""
 mkdir -p out
+until [ -e PREP_DONE ]; do sleep 5; done   # wait for the data
 for attempt in 1 2 3; do
   python -u train.py --out out --steps 20000 >> train.log 2>&1 && break
   echo "attempt $attempt failed" >> train.log
