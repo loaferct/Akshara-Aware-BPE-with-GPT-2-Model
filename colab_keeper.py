@@ -9,6 +9,8 @@ from google.colab import drive, runtime
 
 OUT = "/content/out"
 DRIVE = "/content/drive/MyDrive/nepali-gpt2"
+if os.path.exists("/content/DRIVE_DIR"):  # another job can choose its own folder
+    DRIVE = open("/content/DRIVE_DIR").read().strip()
 
 
 def finish():
