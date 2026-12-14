@@ -1,8 +1,10 @@
 """Write Nepali text with the trained model.
 
     python generate.py --ckpt out/model.pt --prompt "नेपालको राजधानी"
+    MODEL_PATH=/path/to/model.pt python generate.py   # path from the environment
 """
 import argparse
+import os
 
 import torch
 
@@ -10,7 +12,7 @@ from model import GPT, BLOCK_SIZE
 from nepbpe import AksharaBPE
 
 parser = argparse.ArgumentParser()
-parser.add_argument("--ckpt", default="out/model.pt")
+parser.add_argument("--ckpt", default=os.environ.get("MODEL_PATH", "out/model.pt"))
 parser.add_argument("--prompt", default="नेपालको राजधानी")
 parser.add_argument("--tokens", type=int, default=100)
 parser.add_argument("--temperature", type=float, default=0.8)
