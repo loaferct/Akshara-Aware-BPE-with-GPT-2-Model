@@ -11,7 +11,7 @@ background("""
 mkdir -p out
 until [ -e PREP_DONE ]; do sleep 5; done   # wait for the data
 for attempt in 1 2 3; do
-  python -u train.py --out out --steps 20000 >> train.log 2>&1 && break
+  python -u training/train.py --out out --steps 20000 >> train.log 2>&1 && break
   echo "attempt $attempt failed" >> train.log
   sleep 10
 done
@@ -21,7 +21,7 @@ touch RUN_ENDED
 background("""
 DRIVE=drive/MyDrive/nepali-gpt2
 until [ -d drive/MyDrive ]; do sleep 5; done
-mkdir -p $DRIVE && cp -r model.py generate.py nepbpe tokenizer $DRIVE/
+mkdir -p $DRIVE && cp -r model.py inference/generate.py nepbpe tokenizer $DRIVE/
 while true; do
   ended=no; [ -e RUN_ENDED ] && ended=yes
   for f in out/*.pt; do

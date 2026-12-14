@@ -1,13 +1,15 @@
 """Write Nepali text with the trained model.
 
-    python generate.py --ckpt out/model.pt --prompt "नेपालको राजधानी"
-    MODEL_PATH=/path/to/model.pt python generate.py   # path from the environment
+    python inference/generate.py --ckpt out/model.pt --prompt "नेपालको राजधानी"
+    MODEL_PATH=/path/to/model.pt python inference/generate.py   # path from the environment
 """
 import argparse
 import os
+import sys
 
 import torch
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # find model.py and nepbpe/
 from model import GPT, BLOCK_SIZE
 from nepbpe import AksharaBPE
 

@@ -1,17 +1,19 @@
 """Train GPT-2 on train.bin. Run the same command again to resume.
 
-    python train.py --out /content/drive/MyDrive/nepali-gpt2
-    python train.py --out test --steps 50       # quick speed test
+    python training/train.py --out /content/drive/MyDrive/nepali-gpt2
+    python training/train.py --out test --steps 50       # quick speed test
 """
 import argparse
 import math
 import os
 import shutil
+import sys
 import time
 
 import numpy as np
 import torch
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # find model.py and nepbpe/
 from model import GPT, BLOCK_SIZE
 
 parser = argparse.ArgumentParser()

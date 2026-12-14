@@ -11,6 +11,6 @@ for f in $DRIVE/ckpt_*.pt; do
   touch -r out/$(basename $f) copied_$(basename $f)   # already in Drive
 done
 cp $DRIVE/train.log train_before.log
-python -u colab_run.py
+python -u colab/colab_run.py
 """], cwd="/content", start_new_session=True, stdout=open("/content/resume.log", "w"), stderr=subprocess.STDOUT)
 print("resume job started")

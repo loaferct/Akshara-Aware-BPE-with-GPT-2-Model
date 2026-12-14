@@ -1,12 +1,13 @@
 """Teach the trained model to answer Nepali questions. Saves a separate file.
 
-    python finetune.py --ckpt model.pt --out out/nepali_qa.pt
+    python finetune/finetune.py --ckpt model.pt --out out/nepali_qa.pt
 """
 import argparse
 import json
 import math
 import os
 import random
+import sys
 import time
 from multiprocessing import Pool
 
@@ -14,7 +15,8 @@ import pyarrow.parquet as pq
 import torch
 import torch.nn.functional as F
 
-from model import GPT, VOCAB_SIZE
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # find model.py and nepbpe/
+from model import GPT
 from nepbpe import AksharaBPE
 
 parser = argparse.ArgumentParser()
@@ -22,6 +24,7 @@ parser.add_argument("--ckpt", default=os.environ.get("MODEL_PATH", "out/model.pt
 parser.add_argument("--out", default="out/nepali_qa.pt")
 parser.add_argument("--epochs", type=int, default=3)
 parser.add_argument("--batch", type=int, default=32)
+parser.add_argument("--piece", type=int, default=32)  # use 4 on a 6 GB GPU
 parser.add_argument("--lr", type=float, default=1e-4)
 parser.add_argument("--max-steps", type=int, default=0)  # for a quick test
 args = parser.parse_args()
@@ -110,16 +113,21 @@ opt = torch.optim.AdamW(model.parameters(), lr=args.lr, betas=(0.9, 0.95), weigh
 
 
 def get_loss(x, y, reduction):
+    """Like model(x, y), but scores only the answer tokens. This saves a lot of memory."""
+    keep = y != -100
     with torch.autocast("cuda", dtype=torch.bfloat16):
-        logits = model(x)
-    return F.cross_entropy(logits.float().view(-1, VOCAB_SIZE), y.view(-1), ignore_index=-100, reduction=reduction)
+        h = model.tok_emb(x) + model.pos_emb(torch.arange(x.shape[1], device="cuda"))
+        for block in model.blocks:
+            h = block(h)
+        logits = model.head(model.ln(h[keep]))
+    return F.cross_entropy(logits.float(), y[keep], reduction=reduction)
 
 
 @torch.no_grad()
 def val_loss():
     total = n = 0
-    for i in range(0, len(val), args.batch):
-        x, y = make_batch(val[i:i + args.batch])
+    for i in range(0, len(val), args.piece):
+        x, y = make_batch(val[i:i + args.piece])
         total += get_loss(x, y, "sum").item()
         n += (y != -100).sum().item()
     return total / n
@@ -136,15 +144,19 @@ while step < steps:
     for items in batches(train):
         for group in opt.param_groups:  # short warmup, then slowly down to zero
             group["lr"] = args.lr * min(1, (step + 1) / 100) * 0.5 * (1 + math.cos(math.pi * step / steps))
-        loss = get_loss(*make_batch(items), "mean")
-        loss.backward()
+        answer_tokens = sum(len(a) for _, a in items)
+        total = 0.0
+        for i in range(0, len(items), args.piece):  # small pieces, so that it fits in memory
+            loss = get_loss(*make_batch(items[i:i + args.piece]), "sum") / answer_tokens
+            loss.backward()
+            total += loss.item()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         opt.step()
         opt.zero_grad()
         step += 1
         if step % 50 == 0:
             left = (time.time() - start) / step * (steps - step) / 60
-            print(f"step {step}/{steps} | loss {loss.item():.3f} | about {left:.0f} min left", flush=True)
+            print(f"step {step}/{steps} | loss {total:.3f} | about {left:.0f} min left", flush=True)
         if step % 500 == 0 or step == steps:
             current = val_loss()
             print(f"step {step} | VAL LOSS {current:.3f}", flush=True)

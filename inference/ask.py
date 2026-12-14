@@ -1,12 +1,13 @@
 """Ask the question-answering model something in Nepali.
 
-    MODEL_PATH=/path/to/nepali_qa.pt python ask.py "नेपालको राजधानी कुन हो?"
+    MODEL_PATH=/path/to/nepali_qa.pt python inference/ask.py "नेपालको राजधानी कुन हो?"
 """
 import os
 import sys
 
 import torch
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # find model.py and nepbpe/
 from model import GPT, BLOCK_SIZE
 from nepbpe import AksharaBPE
 

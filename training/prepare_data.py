@@ -1,10 +1,11 @@
 """Download the Nepali text and turn it into token files: train.bin and val.bin
 
-    python prepare_data.py              # all 46 training files
-    python prepare_data.py --shards 1   # small test
+    python training/prepare_data.py              # all 46 training files
+    python training/prepare_data.py --shards 1   # small test
 """
 import argparse
 import os
+import sys
 import time
 from multiprocessing import Pool
 
@@ -12,6 +13,7 @@ import numpy as np
 import pyarrow.parquet as pq
 from huggingface_hub import hf_hub_download
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # find model.py and nepbpe/
 from nepbpe import AksharaBPE
 
 REPO = "IRIIS-RESEARCH/Nepali-Text-Corpus"
